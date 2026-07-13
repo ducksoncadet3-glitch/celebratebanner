@@ -421,17 +421,7 @@ h1, h2, h3, h4 { font-family: 'Cormorant Garamond', Georgia, serif; margin: 0; l
     </a>
     <button class="mobile-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">☰ Menu</button>
     <nav class="nav" id="primary-nav" aria-label="Primary">
-      <div class="nav-dropdown">
-        <button class="nav-item" aria-haspopup="true" aria-expanded="false">Products <span class="dd-arrow">▾</span></button>
-        <div class="nav-dropdown-menu" role="menu">
-          <a href="/team-banners.html" role="menuitem">Team Banners</a>
-          <a href="/graduation-posters.html" role="menuitem">Graduation Posters</a>
-          <a href="/championship-posters.html" role="menuitem">Championship Posters</a>
-          <a href="/social-graphics.html" role="menuitem">Social Graphics</a>
-          <a href="/senior-night-packages.html" role="menuitem">Senior Night Packages</a>
-        </div>
-      </div>
-      <a href="https://app.celebratebanner.com/graduation-signature.html">Graduation Banner</a>
+      <a href="#featured-products">Products</a>
       <a href="#how-it-works">How It Works</a>
       <a href="#free-proof">Free Proof</a>
       <a href="#faq">FAQ</a>
@@ -448,7 +438,7 @@ h1, h2, h3, h4 { font-family: 'Cormorant Garamond', Georgia, serif; margin: 0; l
     <h1>Turn Your Photos Into <em>Stunning Premium Keepsakes</em></h1>
     <p class="hero-sub">Create premium cinematic banners and posters for your team, family, wedding, graduation, memorial, retirement, and life's biggest celebrations.</p>
     <div class="hero-ctas">
-      <a href="#featured-products" class="btn btn-primary btn-lg">Choose Your Product <span class="btn-arrow">→</span></a>
+      <a href="#featured-products" class="btn btn-primary btn-lg">Start Creating <span class="btn-arrow">→</span></a>
       <a href="#examples" class="btn btn-secondary btn-lg">See Our Designs</a>
     </div>
     <div class="hero-reassure">No payment required before proof approval.</div>
@@ -465,11 +455,11 @@ h1, h2, h3, h4 { font-family: 'Cormorant Garamond', Georgia, serif; margin: 0; l
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;max-width:1000px;margin:0 auto;">
       <!-- Available -->
-      <article style="display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(201,168,76,0.10),rgba(255,255,255,0.02));border:1px solid rgba(201,168,76,0.34);border-radius:18px;padding:28px 26px;box-shadow:0 18px 50px rgba(0,0,0,0.4);">
+      <article style="display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(201,168,76,0.17),rgba(255,255,255,0.03));border:1.5px solid rgba(201,168,76,0.55);border-radius:18px;padding:30px 28px;box-shadow:0 22px 60px rgba(201,168,76,0.16), 0 18px 50px rgba(0,0,0,0.45);">
         <span style="align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--obsidian);background:linear-gradient(135deg,var(--gold3),var(--gold));padding:4px 11px;border-radius:999px;margin-bottom:16px;">Available Now</span>
-        <h3 style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--ivory);margin-bottom:8px;">Team Cinematic Banner</h3>
-        <p style="color:rgba(250,248,243,0.68);font-size:15px;line-height:1.55;margin-bottom:22px;flex:1;">Your team's season as a cinematic keepsake — hero athlete, action collage, team colors.</p>
-        <a href="https://app.celebratebanner.com/team-cinematic.html" class="btn btn-primary" style="width:100%;">Create Yours <span class="btn-arrow">→</span></a>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:600;color:var(--ivory);margin-bottom:8px;">🏈 Team Cinematic Banner</h3>
+        <p style="color:rgba(250,248,243,0.74);font-size:15px;line-height:1.55;margin-bottom:22px;flex:1;">Perfect for schools, youth leagues, booster clubs, and championship teams.</p>
+        <a href="https://app.celebratebanner.com/team-cinematic.html" class="btn btn-primary" style="width:100%;">Create Team Banner <span class="btn-arrow">→</span></a>
       </article>
       <article style="display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(201,168,76,0.10),rgba(255,255,255,0.02));border:1px solid rgba(201,168,76,0.34);border-radius:18px;padding:28px 26px;box-shadow:0 18px 50px rgba(0,0,0,0.4);">
         <span style="align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--obsidian);background:linear-gradient(135deg,var(--gold3),var(--gold));padding:4px 11px;border-radius:999px;margin-bottom:16px;">Available Now</span>
@@ -482,25 +472,25 @@ h1, h2, h3, h4 { font-family: 'Cormorant Garamond', Georgia, serif; margin: 0; l
         <span style="align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);background:rgba(201,168,76,0.10);border:1px solid rgba(201,168,76,0.30);padding:4px 11px;border-radius:999px;margin-bottom:16px;">Coming Soon</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:rgba(250,248,243,0.85);margin-bottom:8px;">Family Legacy Poster</h3>
         <p style="color:rgba(250,248,243,0.55);font-size:15px;line-height:1.55;margin-bottom:22px;flex:1;">Generations in one cinematic frame — a heirloom for the family wall.</p>
-        <span style="color:rgba(250,248,243,0.45);font-size:14px;font-weight:600;">Notify me →</span>
+        <button type="button" disabled aria-label="Notify me when this product launches" style="width:100%;background:transparent;border:1px solid rgba(201,168,76,0.30);color:rgba(201,168,76,0.65);font-family:'Outfit',sans-serif;font-weight:600;font-size:14px;padding:12px 18px;border-radius:40px;cursor:not-allowed;opacity:0.8;">Notify Me</button>
       </article>
       <article style="display:flex;flex-direction:column;background:rgba(255,255,255,0.02);border:1px solid rgba(201,168,76,0.16);border-radius:18px;padding:28px 26px;">
         <span style="align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);background:rgba(201,168,76,0.10);border:1px solid rgba(201,168,76,0.30);padding:4px 11px;border-radius:999px;margin-bottom:16px;">Coming Soon</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:rgba(250,248,243,0.85);margin-bottom:8px;">Wedding Cinematic Poster</h3>
         <p style="color:rgba(250,248,243,0.55);font-size:15px;line-height:1.55;margin-bottom:22px;flex:1;">The day, elevated — a cinematic tribute to your celebration of love.</p>
-        <span style="color:rgba(250,248,243,0.45);font-size:14px;font-weight:600;">Notify me →</span>
+        <button type="button" disabled aria-label="Notify me when this product launches" style="width:100%;background:transparent;border:1px solid rgba(201,168,76,0.30);color:rgba(201,168,76,0.65);font-family:'Outfit',sans-serif;font-weight:600;font-size:14px;padding:12px 18px;border-radius:40px;cursor:not-allowed;opacity:0.8;">Notify Me</button>
       </article>
       <article style="display:flex;flex-direction:column;background:rgba(255,255,255,0.02);border:1px solid rgba(201,168,76,0.16);border-radius:18px;padding:28px 26px;">
         <span style="align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);background:rgba(201,168,76,0.10);border:1px solid rgba(201,168,76,0.30);padding:4px 11px;border-radius:999px;margin-bottom:16px;">Coming Soon</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:rgba(250,248,243,0.85);margin-bottom:8px;">Memorial Tribute</h3>
         <p style="color:rgba(250,248,243,0.55);font-size:15px;line-height:1.55;margin-bottom:22px;flex:1;">A dignified, timeless keepsake to honor and remember a life well lived.</p>
-        <span style="color:rgba(250,248,243,0.45);font-size:14px;font-weight:600;">Notify me →</span>
+        <button type="button" disabled aria-label="Notify me when this product launches" style="width:100%;background:transparent;border:1px solid rgba(201,168,76,0.30);color:rgba(201,168,76,0.65);font-family:'Outfit',sans-serif;font-weight:600;font-size:14px;padding:12px 18px;border-radius:40px;cursor:not-allowed;opacity:0.8;">Notify Me</button>
       </article>
       <article style="display:flex;flex-direction:column;background:rgba(255,255,255,0.02);border:1px solid rgba(201,168,76,0.16);border-radius:18px;padding:28px 26px;">
         <span style="align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);background:rgba(201,168,76,0.10);border:1px solid rgba(201,168,76,0.30);padding:4px 11px;border-radius:999px;margin-bottom:16px;">Coming Soon</span>
         <h3 style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:rgba(250,248,243,0.85);margin-bottom:8px;">Patriotic Collection</h3>
         <p style="color:rgba(250,248,243,0.55);font-size:15px;line-height:1.55;margin-bottom:22px;flex:1;">Cinematic tributes for the moments that make us proud to celebrate together.</p>
-        <span style="color:rgba(250,248,243,0.45);font-size:14px;font-weight:600;">Notify me →</span>
+        <button type="button" disabled aria-label="Notify me when this product launches" style="width:100%;background:transparent;border:1px solid rgba(201,168,76,0.30);color:rgba(201,168,76,0.65);font-family:'Outfit',sans-serif;font-weight:600;font-size:14px;padding:12px 18px;border-radius:40px;cursor:not-allowed;opacity:0.8;">Notify Me</button>
       </article>
     </div>
   </div>
@@ -782,22 +772,25 @@ h1, h2, h3, h4 { font-family: 'Cormorant Garamond', Georgia, serif; margin: 0; l
   <div class="container">
     <div class="section-head">
       <span class="section-eyebrow">Customer Gallery</span>
-      <h2 class="section-title">Real keepsakes, <em>coming soon</em></h2>
-      <p class="section-sub">We're gathering a gallery of real customer keepsakes across every product. Yours could be one of the first.</p>
+      <h2 class="section-title">Real customer keepsakes, <em>coming soon</em></h2>
+      <p class="section-sub">This gallery will fill with real customer keepsakes across every product. Create yours and it could be featured here.</p>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:1000px;margin:0 auto;">
-      <div style="aspect-ratio:4/5;border-radius:16px;border:1px solid rgba(201,168,76,0.20);background:linear-gradient(160deg,var(--obsidian) 0%,var(--obsidian2) 100%);display:flex;align-items:center;justify-content:center;">
-        <span style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(201,168,76,0.55);">Your keepsake here</span>
-      </div>
-      <div style="aspect-ratio:4/5;border-radius:16px;border:1px solid rgba(201,168,76,0.20);background:linear-gradient(160deg,var(--obsidian2) 0%,var(--obsidian) 100%);display:flex;align-items:center;justify-content:center;">
-        <span style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(201,168,76,0.55);">Your keepsake here</span>
-      </div>
-      <div style="aspect-ratio:4/5;border-radius:16px;border:1px solid rgba(201,168,76,0.20);background:linear-gradient(160deg,var(--obsidian) 0%,var(--obsidian2) 100%);display:flex;align-items:center;justify-content:center;">
-        <span style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(201,168,76,0.55);">Your keepsake here</span>
-      </div>
-      <div style="aspect-ratio:4/5;border-radius:16px;border:1px solid rgba(201,168,76,0.20);background:linear-gradient(160deg,var(--obsidian2) 0%,var(--obsidian) 100%);display:flex;align-items:center;justify-content:center;">
-        <span style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(201,168,76,0.55);">Your keepsake here</span>
-      </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;max-width:900px;margin:0 auto;">
+      <figure style="margin:0;aspect-ratio:4/5;border-radius:16px;border:1px solid rgba(201,168,76,0.22);background:linear-gradient(160deg,var(--obsidian) 0%,var(--obsidian2) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;">
+        <span style="font-size:40px;line-height:1;" aria-hidden="true">🏈</span>
+        <figcaption style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);">Team Example</figcaption>
+        <span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(250,248,243,0.4);">Coming Soon</span>
+      </figure>
+      <figure style="margin:0;aspect-ratio:4/5;border-radius:16px;border:1px solid rgba(201,168,76,0.22);background:linear-gradient(160deg,var(--obsidian2) 0%,var(--obsidian) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;">
+        <span style="font-size:40px;line-height:1;" aria-hidden="true">🎓</span>
+        <figcaption style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);">Graduation Example</figcaption>
+        <span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(250,248,243,0.4);">Coming Soon</span>
+      </figure>
+      <figure style="margin:0;aspect-ratio:4/5;border-radius:16px;border:1px solid rgba(201,168,76,0.22);background:linear-gradient(160deg,var(--obsidian) 0%,var(--obsidian2) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;">
+        <span style="font-size:40px;line-height:1;" aria-hidden="true">👨‍👩‍👧</span>
+        <figcaption style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);">Family Example</figcaption>
+        <span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(250,248,243,0.4);">Coming Soon</span>
+      </figure>
     </div>
   </div>
 </section>
