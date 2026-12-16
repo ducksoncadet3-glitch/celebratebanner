@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memories — Digital Photo Album</title>
+<style>
+  :root{
+    --gold:#C9A84C; --gold2:#E8C97A; --gold3:#F5E4B0; --metal-dk:#9a7e34;
+    --cv1:#23252c; --cv2:#15161b; --cv3:#0a0b0e;
+    --obsidian:#0C0E14; --ivory:#FAF8F3; --paper:#f3ecdd; --paper2:#e7dcc6; --ink:#3a3228;
+    --pw: clamp(220px, 40vw, 400px);
+    --ph: clamp(290px, 52vw, 520px);
+    --serif:"Cormorant Garamond","Hoefler Text","Baskerville","Palatino Linotype","Book Antiqua",Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --script:"Snell Roundhand","Segoe Script","Bradley Hand","Apple Chancery",cursive;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:var(--sans); color:var(--ivory); min-height:100vh;
+    background:radial-gradient(120% 90% at 50% 8%, #20232e 0%, #15171f 42%, #0b0c11 78%), var(--obsidian);
+    display:flex; flex-direction:column; align-items:center; overflow-x:hidden;
+  }
+  .table-surface{ position:fixed; left:0; right:0; bottom:0; height:30vh; z-index:0; pointer-events:none;
+    background:linear-gradient(180deg, rgba(60,40,24,0) 0%, rgba(60,40,24,.3) 40%, rgba(40,26,15,.55) 100%); }
+
+  header.topbar{ z-index:3; text-align:center; padding:20px 16px 4px; position:relative; width:100%; }
+  header .brand{ font-size:12px; letter-spacing:.42em; text-transform:uppercase; color:var(--gold); opacity:.85 }
+  header h1{ font-family:var(--serif); font-weight:600; font-size:clamp(19px,3.2vw,28px); margin:.12em 0 .08em }
+  header p{ margin:0; font-size:12.5px; color:#b9b4a8 }
+  .buybar{ position:absolute; top:16px; right:18px; display:flex; gap:8px; align-items:center }
+  .buybar button{ font-family:var(--sans); font-size:12.5px; letter-spacing:.04em; cursor:pointer;
+    color:var(--obsidian); background:linear-gradient(180deg,var(--gold3),var(--gold2) 55%,var(--gold));
+    border:none; border-radius:999px; padding:9px 16px; font-weight:600; box-shadow:0 3px 12px rgba(201,168,76,.3) }
+  .buybar button:hover{ filter:brightness(1.06) }
+
+  /* theme chips */
+  .themes{ z-index:3; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; padding:8px 12px 2px }
+  .themes .chip{ font-size:12px; letter-spacing:.06em; color:#cfc9bb; background:rgba(255,255,255,.04);
+    border:1px solid rgba(201,168,76,.3); border-radius:999px; padding:6px 13px; cursor:pointer; transition:.2s }
+  .themes .chip:hover{ border-color:var(--gold) }
+  .themes .chip.active{ color:var(--obsidian); background:var(--gold); border-color:var(--gold); font-weight:600 }
+
+  .stage{ z-index:2; flex:1; width:100%; display:flex; align-items:center; justify-content:center; padding:8px 10px 2px }
+  .scene{ perspective:2600px; perspective-origin:50% 44%; }
+  .book{ position:relative; width:calc(var(--pw)*2); height:var(--ph);
+    transform-style:preserve-3d; transition:transform .9s cubic-bezier(.2,.75,.25,1); }
+  .book.closed{ transform:translateX(calc(var(--pw)/-2)) rotateX(2deg); }
+  .book.ended { transform:translateX(calc(var(--pw)/2))  rotateX(2deg); }
+  .book::after{ content:""; position:absolute; left:4%; right:4%; bottom:-5%; height:10%;
+    background:radial-gradient(60% 100% at 50% 0%, rgba(0,0,0,.5), rgba(0,0,0,0) 70%);
+    transform:translateZ(-40px); filter:blur(3px); }
+
+  .leaf{ position:absolute; top:0; left:var(--pw); width:var(--pw); height:var(--ph);
+    transform-style:preserve-3d; transform-origin:left center;
+    transition:transform .9s cubic-bezier(.2,.72,.28,1); cursor:pointer; }
+  .leaf.flipped{ transform:rotateY(-180deg); }
+  .face{ position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    overflow:hidden; border-radius:3px 10px 10px 3px; }
+  .face.back{ transform:rotateY(180deg); border-radius:10px 3px 3px 10px; }
+
+  .page{ width:100%; height:100%; position:relative;
+    background:linear-gradient(90deg, rgba(0,0,0,.16), rgba(0,0,0,0) 14%),
+      radial-gradient(130% 100% at 100% 50%, #faf5ea 0%, var(--paper) 60%, var(--paper2) 100%);
+    box-shadow:inset 0 0 40px rgba(120,90,40,.10); }
+  .face.back .page{ background:linear-gradient(270deg, rgba(0,0,0,.16), rgba(0,0,0,0) 14%),
+      radial-gradient(130% 100% at 0% 50%, #faf5ea 0%, var(--paper) 60%, var(--paper2) 100%); }
+  .page-inner{ position:absolute; inset:24px 22px; display:flex; flex-direction:column; gap:12px }
+
+  /* cover */
+  .cover{ width:100%; height:100%; position:relative; border-radius:3px 12px 12px 3px;
+    background:radial-gradient(120% 120% at 30% 20%, var(--cv1) 0%, var(--cv2) 45%, var(--cv3) 100%);
+    box-shadow:inset 0 0 0 2px rgba(201,168,76,.22), inset 0 0 0 10px rgba(255,255,255,.02),
+      inset 0 2px 20px rgba(0,0,0,.35), 0 18px 40px rgba(0,0,0,.5);
+    padding:22px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; }
+  .cover::before{ content:""; position:absolute; inset:14px; border-radius:6px; pointer-events:none;
+    background:repeating-linear-gradient(45deg, rgba(255,255,255,.015) 0 14px, rgba(0,0,0,.02) 14px 28px),
+      radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,.07), rgba(255,255,255,0) 55%);
+    box-shadow:inset 0 0 0 1px rgba(201,168,76,.18); }
+  .gold-rule{ width:72%; height:2px; margin-top:6px;
+    background:linear-gradient(90deg, transparent, var(--gold), var(--gold3), var(--gold), transparent); opacity:.9 }
+  .cover-window{ position:relative; width:78%; aspect-ratio:4/3; margin-top:8px; border-radius:4px; overflow:hidden; cursor:pointer; background:#1b1d24;
+    box-shadow:inset 0 0 0 3px rgba(0,0,0,.5), inset 0 0 0 5px var(--gold), inset 0 0 0 7px rgba(0,0,0,.5), 0 6px 16px rgba(0,0,0,.4); }
+  .cover-title{ text-align:center; z-index:1 }
+  .cover-title .m{ line-height:1;
+    background:linear-gradient(180deg,var(--gold3),var(--gold2) 42%,var(--gold) 72%,var(--metal-dk));
+    -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 1px 0 rgba(0,0,0,.4)); }
+  .cover-title.script .m{ font-family:var(--script); font-size:clamp(30px,5.4vw,52px) }
+  .cover-title.serif .m{ font-family:var(--serif); font-weight:600; font-size:clamp(26px,4.6vw,44px); letter-spacing:.04em; text-transform:uppercase }
+  .cover-sub{ margin-top:6px; font-size:10px; letter-spacing:.4em; text-transform:uppercase; color:var(--gold); opacity:.85 }
+  .open-hint{ position:absolute; bottom:12px; left:0; right:0; text-align:center; font-size:11px; letter-spacing:.2em;
+    text-transform:uppercase; color:var(--gold3); opacity:.7; animation:pulse 2.4s ease-in-out infinite; z-index:2 }
+  body[data-cover="light"] .open-hint{ color:var(--metal-dk); opacity:.8 }
+  body[data-cover="light"] .cover-sub{ opacity:1 }
+  @keyframes pulse{0%,100%{opacity:.3}50%{opacity:.85}}
+
+  .cover.back-cover{ justify-content:center; gap:12px; border-radius:12px 3px 3px 12px; text-align:center }
+  .cover.back-cover .bc-star{ font-size:24px; color:var(--gold) }
+  .cover.back-cover .bc-name{ font-family:var(--serif); font-size:21px }
+  body[data-cover="light"] .cover.back-cover .bc-name{ color:var(--ink) }
+  .cover.back-cover .bc-sub{ font-size:11px; letter-spacing:.3em; text-transform:uppercase; color:#9a927f }
+  .cover.back-cover .bc-url{ font-size:12px; color:var(--gold); letter-spacing:.08em }
+  .bc-buy{ margin-top:6px; font-family:var(--sans); font-size:12.5px; cursor:pointer; color:var(--obsidian);
+    background:linear-gradient(180deg,var(--gold3),var(--gold2) 55%,var(--gold)); border:none; border-radius:999px; padding:9px 18px; font-weight:600 }
+
+  /* pages */
+  .photos{ flex:1; display:flex; flex-direction:column; gap:14px; justify-content:center }
+  .mount{ display:flex; flex-direction:column; align-items:center; gap:6px }
+  .photo{ position:relative; width:84%; aspect-ratio:4/3; align-self:center; background:#fff; padding:8px; border-radius:2px;
+    box-shadow:0 4px 10px rgba(60,40,20,.26), 0 1px 0 rgba(0,0,0,.06); transform:rotate(var(--tilt,-1.3deg));
+    cursor:pointer; transition:transform .25s ease, box-shadow .25s ease; }
+  .photo:nth-child(odd){ --tilt:1.1deg }
+  .photo:hover{ transform:rotate(0deg) scale(1.015); box-shadow:0 8px 20px rgba(60,40,20,.32) }
+  .photo .img{ width:100%; height:100%; border-radius:1px; background-size:cover; background-position:center;
+    background-color:#dfd7c6; background-image:linear-gradient(135deg,#d9cfb8,#c9bda1 55%,#b9ab8a);
+    display:flex; align-items:center; justify-content:center; text-align:center; }
+  .photo.filled .img{ background-image:none }
+  .photo .ph-label{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#7a6f57; display:flex; flex-direction:column; align-items:center; gap:6px }
+  .photo.filled .ph-label{ display:none }
+  .corner{ position:absolute; width:16px; height:16px; z-index:2; background:linear-gradient(135deg, rgba(40,30,15,.5), rgba(40,30,15,.12)); }
+  .corner.tl{ top:3px; left:3px; clip-path:polygon(0 0,100% 0,0 100%) }
+  .corner.tr{ top:3px; right:3px; clip-path:polygon(0 0,100% 0,100% 100%) }
+  .corner.bl{ bottom:3px; left:3px; clip-path:polygon(0 0,0 100%,100% 100%) }
+  .corner.br{ bottom:3px; right:3px; clip-path:polygon(100% 0,100% 100%,0 100%) }
+  .caption{ font-family:var(--script); font-size:16px; color:#5c4a2e; text-align:center; min-height:1.2em; outline:none; max-width:92%; line-height:1.2 }
+  .caption:empty:before{ content:"Write a caption…"; color:#a99b7d; font-style:italic }
+  .pageno{ text-align:center; font-family:var(--serif); font-size:12px; color:#9a8a68; letter-spacing:.14em; margin-top:2px }
+
+  .endpaper .page{ background:radial-gradient(130% 100% at 100% 50%, #efe7d4 0%, #e5dac2 70%, #d9cdb0 100%) }
+  .intro{ height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:10px; padding:18px }
+  .intro .ttl{ font-family:var(--serif); font-size:clamp(24px,4.2vw,38px); color:var(--ink) }
+  .intro .yr{ font-family:var(--script); font-size:28px; color:var(--gold) }
+  .intro .ded{ font-style:italic; color:#6b5c42; max-width:82%; font-family:var(--serif); font-size:15px; outline:none }
+
+  /* controls */
+  .controls{ z-index:4; display:flex; align-items:center; gap:10px; padding:12px 0 6px; flex-wrap:wrap; justify-content:center }
+  .controls button{ font-family:var(--sans); font-size:13px; letter-spacing:.05em; color:var(--ivory); background:rgba(255,255,255,.05);
+    border:1px solid rgba(201,168,76,.4); border-radius:999px; padding:9px 15px; cursor:pointer;
+    transition:background .2s, border-color .2s, opacity .2s; display:inline-flex; align-items:center; gap:6px; }
+  .controls button:hover{ background:rgba(201,168,76,.16); border-color:var(--gold) }
+  .controls button:disabled{ opacity:.3; cursor:default }
+  .counter{ font-size:12px; letter-spacing:.12em; color:#b7b1a3; min-width:120px; text-align:center }
+  .counter b{ color:var(--gold3); font-weight:600 }
+
+  .hint-row{ z-index:3; font-size:11.5px; color:#8e887b; text-align:center; padding:4px 12px 18px; max-width:640px; line-height:1.5 }
+  .hint-row b{ color:#c9c2b3; font-weight:600 }
+
+  /* contents overlay */
+  .overlay{ position:fixed; inset:0; z-index:20; background:rgba(8,9,14,.82); backdrop-filter:blur(3px);
+    display:none; align-items:center; justify-content:center; padding:24px }
+  .overlay.open{ display:flex }
+  .ov-card{ background:#15171f; border:1px solid rgba(201,168,76,.3); border-radius:14px; padding:20px;
+    width:min(680px,92vw); max-height:84vh; overflow:auto; box-shadow:0 20px 60px rgba(0,0,0,.6) }
+  .ov-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px }
+  .ov-head h3{ font-family:var(--serif); font-size:22px; margin:0; color:var(--gold3) }
+  .ov-close{ background:none; border:1px solid rgba(201,168,76,.4); color:var(--ivory); border-radius:999px; padding:6px 12px; cursor:pointer }
+  .ov-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(52px,1fr)); gap:8px }
+  .ov-grid button{ aspect-ratio:1; border:1px solid rgba(201,168,76,.25); background:rgba(255,255,255,.03); color:#d7d1c3;
+    border-radius:8px; cursor:pointer; font-size:13px; transition:.15s }
+  .ov-grid button:hover{ border-color:var(--gold); color:var(--gold3); background:rgba(201,168,76,.12) }
+  .ov-row{ display:flex; gap:8px; margin-bottom:14px }
+  .ov-row button{ flex:1; border:1px solid rgba(201,168,76,.4); background:rgba(255,255,255,.04); color:var(--ivory); border-radius:8px; padding:9px; cursor:pointer }
+  .ov-row button:hover{ border-color:var(--gold) }
+
+  @media (max-width:560px){
+    .controls button span.lbl{ display:none }
+    .buybar{ position:static; justify-content:center; margin-top:8px }
+    header.topbar{ padding-top:14px }
+    .page-inner{ inset:16px 14px }
+  }
+</style>
+</head>
+<body data-cover="dark">
+  <div class="table-surface"></div>
+
+  <header class="topbar">
+    <div class="brand">★ CelebrateBanner</div>
+    <h1>Your Memories, Beautifully Kept</h1>
+    <p>A digital keepsake album — flip through it like the real thing.</p>
+    <div class="buybar"><button id="buyTop">★ Get this album · <span id="priceTop">$29.99</span></button></div>
+  </header>
+
+  <div class="themes" id="themes"></div>
+
+  <div class="stage"><div class="scene"><div class="book closed" id="book"></div></div></div>
+
+  <div class="controls">
+    <button id="first" title="Cover">⏮</button>
+    <button id="prev">‹ <span class="lbl">Back</span></button>
+    <button id="contents">☰ <span class="lbl">Pages</span></button>
+    <div class="counter" id="counter">Closed</div>
+    <button id="next"><span class="lbl">Open / Next</span> ›</button>
+    <button id="last" title="Back cover">⏭</button>
+    <button id="download" title="Download as PDF">⬇ <span class="lbl">Download PDF</span></button>
+  </div>
+
+  <div class="hint-row">
+    <b>Click the album</b> to open · <b>click any photo</b> to add your own · <b>click a caption</b> to write · <b>☰ Pages</b> to jump · <b>← →</b> to turn.
+    <span id="saveNote"></span>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="ov-card">
+      <div class="ov-head"><h3>Jump to a page</h3><button class="ov-close" id="ovClose">Close ✕</button></div>
+      <div class="ov-row"><button data-jump="cover">Front cover</button><button data-jump="back">Back cover</button></div>
+      <div class="ov-grid" id="ovGrid"></div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/*" style="display:none">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+(function(){
+  /* ---- configurable: swap CHECKOUT_URL for the album's Stripe payment link ---- */
+  var CHECKOUT_URL = "https://app.celebratebanner.com/";
+  var PRICE = "$29.99";
+  var INSIDE_PAGES = 50;
+
+  var THEMES = {
+    memories:{label:"Classic", title:"Memories", sub:"A keepsake album", font:"script", cover:"dark",
+      gold:"#C9A84C", gold2:"#E8C97A", gold3:"#F5E4B0", mdk:"#9a7e34", cv1:"#23252c", cv2:"#15161b", cv3:"#0a0b0e", paper:"#f3ecdd", paper2:"#e7dcc6"},
+    wedding:{label:"Wedding", title:"Our Wedding", sub:"Two hearts, one story", font:"script", cover:"light",
+      gold:"#B98E57", gold2:"#D8BD8E", gold3:"#EBD9B4", mdk:"#8c6a3c", cv1:"#fbf6ee", cv2:"#efe3d2", cv3:"#e3d4bf", paper:"#fbf7f0", paper2:"#efe6d6"},
+    graduation:{label:"Graduation", title:"Class of 2026", sub:"Congratulations, Graduate", font:"serif", cover:"dark",
+      gold:"#D4AF37", gold2:"#EBD27A", gold3:"#F5E4B0", mdk:"#a07f1f", cv1:"#1c2a3a", cv2:"#111c28", cv3:"#0a1119", paper:"#f1f0ea", paper2:"#e4e2d7"},
+    holiday:{label:"Holiday", title:"Happy Holidays", sub:"Season of memories", font:"serif", cover:"dark",
+      gold:"#D9B24A", gold2:"#EBD27A", gold3:"#F5E4B0", mdk:"#9a7e34", cv1:"#1e3a2b", cv2:"#122a1f", cv3:"#0a1912", paper:"#f4efe3", paper2:"#e8e0cd"},
+    baby:{label:"Baby", title:"Baby's First Year", sub:"Our little miracle", font:"script", cover:"light",
+      gold:"#C49AAE", gold2:"#E2C2D0", gold3:"#F3DCE6", mdk:"#9c7488", cv1:"#fbf1f4", cv2:"#f1dfe6", cv3:"#e7d0da", paper:"#fbf6f3", paper2:"#efe1e6"}
+  };
+  var currentTheme = "memories";
+
+  var book = document.getElementById('book');
+  var fileInput = document.getElementById('fileInput');
+  var activeImg = null, capIndex = 0;
+
+  /* ---- persistence (captions + theme only; photos are too large to store locally) ---- */
+  var store = {theme:"memories", caps:{}};
+  try{ var raw = localStorage.getItem('cb_album_v1'); if(raw) store = JSON.parse(raw); }catch(e){}
+  function save(){ try{ localStorage.setItem('cb_album_v1', JSON.stringify(store)); }catch(e){} }
+
+  function photoIcon(){
+    return '<span class="ph-label"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#7a6f57" stroke-width="1.3"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-5 5-2-2-5 5"/></svg>Add photo</span>';
+  }
+  function photoEl(){
+    var d=document.createElement('div'); d.className='photo';
+    d.innerHTML='<span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span><div class="img">'+photoIcon()+'</div>';
+    d.addEventListener('click', function(e){ e.stopPropagation(); activeImg=d; fileInput.click(); });
+    return d;
+  }
+  function captionEl(){
+    var c=document.createElement('div'); c.className='caption'; c.contentEditable='true';
+    var id=capIndex++; c.dataset.ci=id;
+    if(store.caps && store.caps[id]) c.textContent=store.caps[id];
+    c.addEventListener('click', function(e){ e.stopPropagation(); });
+    c.addEventListener('keydown', function(e){ e.stopPropagation(); });
+    c.addEventListener('input', function(){ store.caps[id]=c.textContent; save(); });
+    return c;
+  }
+
+  function buildPage(spec){
+    var wrap=document.createElement('div');
+    if(spec.kind==='cover'){
+      wrap.className='cover';
+      wrap.innerHTML='<div class="cover-title" id="coverTitle"><div class="m" id="coverTitleText">Memories</div><div class="cover-sub" id="coverSub">A keepsake album</div></div><div class="gold-rule"></div>';
+      var win=document.createElement('div'); win.className='cover-window';
+      var img=photoEl(); img.style.width='100%'; img.style.transform='none'; img.style.boxShadow='none'; img.style.padding='0';
+      img.querySelector('.img').style.borderRadius='0'; win.appendChild(img); wrap.appendChild(win);
+      wrap.insertAdjacentHTML('beforeend','<div class="gold-rule" style="margin-bottom:4px"></div><div class="open-hint">click to open</div>');
+      return wrap;
+    }
+    if(spec.kind==='backcover'){
+      wrap.className='cover back-cover';
+      wrap.innerHTML='<div class="bc-star">★</div><div class="bc-name">CelebrateBanner</div><div class="bc-sub">Made with love, kept forever</div><div class="bc-url">celebratebanner.com</div>';
+      var b=document.createElement('button'); b.className='bc-buy'; b.textContent='Make this album yours · '+PRICE;
+      b.addEventListener('click', function(e){ e.stopPropagation(); buy(); });
+      wrap.appendChild(b); return wrap;
+    }
+    var page=document.createElement('div'); page.className='page';
+    var inner=document.createElement('div'); inner.className='page-inner';
+    if(spec.kind==='intro'){
+      wrap.className='endpaper';
+      inner.innerHTML='<div class="intro"><div class="ttl" id="introTtl">Our Memories</div><div class="yr" contenteditable="true">2026</div><div class="ded" contenteditable="true">For the moments worth keeping.</div></div>';
+    } else if(spec.kind==='endpaper'){
+      wrap.className='endpaper';
+      inner.innerHTML='<div class="intro"><div class="yr">The End…</div><div class="ded">…of this chapter. Start a new album for the next one.</div></div>';
+    } else if(spec.kind==='photos'){
+      var ph=document.createElement('div'); ph.className='photos';
+      for(var i=0;i<spec.n;i++){ var m=document.createElement('div'); m.className='mount'; m.appendChild(photoEl()); m.appendChild(captionEl()); ph.appendChild(m); }
+      inner.appendChild(ph);
+      if(spec.page){ var pn=document.createElement('div'); pn.className='pageno'; pn.textContent='— '+spec.page+' —'; inner.appendChild(pn); }
+    }
+    page.appendChild(inner); wrap.appendChild(page); return wrap;
+  }
+
+  /* build leaves */
+  var leavesData=[{front:{kind:'cover'}, back:{kind:'intro'}}];
+  for(var pg=1; pg<=INSIDE_PAGES; pg+=2){ leavesData.push({front:{kind:'photos', n:2, page:pg}, back:{kind:'photos', n:2, page:pg+1}}); }
+  leavesData.push({front:{kind:'endpaper'}, back:{kind:'backcover'}});
+
+  var leaves=[];
+  leavesData.forEach(function(ld){
+    var leaf=document.createElement('div'); leaf.className='leaf';
+    var f=document.createElement('div'); f.className='face front';
+    var b=document.createElement('div'); b.className='face back';
+    f.appendChild(buildPage(ld.front)); b.appendChild(buildPage(ld.back));
+    leaf.appendChild(f); leaf.appendChild(b);
+    leaf.addEventListener('click', function(){ if(leaf.classList.contains('flipped')) prev(); else next(); });
+    book.appendChild(leaf); leaves.push(leaf);
+  });
+
+  var N=leaves.length, current=0;
+  var prevBtn=document.getElementById('prev'), nextBtn=document.getElementById('next'), counter=document.getElementById('counter');
+  var firstBtn=document.getElementById('first'), lastBtn=document.getElementById('last');
+
+  function layout(){
+    leaves.forEach(function(leaf,i){
+      if(i<current){ leaf.classList.add('flipped'); leaf.style.zIndex=i+1; }
+      else{ leaf.classList.remove('flipped'); leaf.style.zIndex=N-i; }
+    });
+    book.classList.toggle('closed', current===0);
+    book.classList.toggle('ended', current===N);
+    prevBtn.disabled=current===0; firstBtn.disabled=current===0;
+    nextBtn.disabled=current===N; lastBtn.disabled=current===N;
+    if(current===0) counter.textContent='Closed';
+    else if(current===N) counter.textContent='The End';
+    else{ var rp=current*2-1, lp=current*2-2; // pages visible
+      var left = lp>=1 && lp<=INSIDE_PAGES ? lp : null, right = rp>=1 && rp<=INSIDE_PAGES ? rp : null;
+      var lbl = (left?left:'•')+'–'+(right?right:'•');
+      counter.innerHTML='Pages <b>'+lbl+'</b> / '+INSIDE_PAGES;
+    }
+  }
+  function next(){ if(current<N){ current++; layout(); } }
+  function prev(){ if(current>0){ current--; layout(); } }
+  function gotoPage(p){ current=Math.max(0,Math.min(N, Math.floor(p/2)+1)); layout(); }
+
+  prevBtn.onclick=prev; nextBtn.onclick=next;
+  firstBtn.onclick=function(){ current=0; layout(); };
+  lastBtn.onclick=function(){ current=N; layout(); };
+  document.addEventListener('keydown', function(e){ if(e.key==='ArrowRight') next(); else if(e.key==='ArrowLeft') prev(); else if(e.key==='Escape') closeOverlay(); });
+
+  fileInput.addEventListener('change', function(){
+    var file=this.files && this.files[0]; if(!file || !activeImg) return;
+    var reader=new FileReader();
+    reader.onload=function(ev){ var im=activeImg.querySelector('.img'); im.style.backgroundImage='url('+ev.target.result+')'; activeImg.classList.add('filled'); activeImg.dataset.src=ev.target.result; };
+    reader.readAsDataURL(file); this.value='';
+  });
+
+  /* ---- themes ---- */
+  function applyTheme(key){
+    var t=THEMES[key]; if(!t) return; currentTheme=key;
+    var r=document.documentElement.style;
+    r.setProperty('--gold',t.gold); r.setProperty('--gold2',t.gold2); r.setProperty('--gold3',t.gold3);
+    r.setProperty('--metal-dk',t.mdk); r.setProperty('--cv1',t.cv1); r.setProperty('--cv2',t.cv2); r.setProperty('--cv3',t.cv3);
+    r.setProperty('--paper',t.paper); r.setProperty('--paper2',t.paper2);
+    document.body.setAttribute('data-cover',t.cover);
+    var ct=document.getElementById('coverTitleText'), cs=document.getElementById('coverSub'), cw=document.getElementById('coverTitle'), it=document.getElementById('introTtl');
+    if(ct) ct.textContent=t.title; if(cs) cs.textContent=t.sub; if(cw) cw.className='cover-title '+t.font;
+    if(it) it.textContent=(key==='memories'?'Our Memories':t.title);
+    document.querySelectorAll('.themes .chip').forEach(function(c){ c.classList.toggle('active', c.dataset.k===key); });
+    store.theme=key; save();
+  }
+  var themesEl=document.getElementById('themes');
+  Object.keys(THEMES).forEach(function(k){
+    var c=document.createElement('button'); c.className='chip'; c.dataset.k=k; c.textContent=THEMES[k].label;
+    c.onclick=function(){ applyTheme(k); }; themesEl.appendChild(c);
+  });
+
+  /* ---- contents overlay ---- */
+  var overlay=document.getElementById('overlay'), ovGrid=document.getElementById('ovGrid');
+  for(var p=1;p<=INSIDE_PAGES;p++){ (function(p){ var b=document.createElement('button'); b.textContent=p; b.onclick=function(){ gotoPage(p); closeOverlay(); }; ovGrid.appendChild(b); })(p); }
+  function openOverlay(){ overlay.classList.add('open'); }
+  function closeOverlay(){ overlay.classList.remove('open'); }
+  document.getElementById('contents').onclick=openOverlay;
+  document.getElementById('ovClose').onclick=closeOverlay;
+  overlay.addEventListener('click', function(e){ if(e.target===overlay) closeOverlay(); });
+  document.querySelectorAll('.ov-row button').forEach(function(b){ b.onclick=function(){ if(b.dataset.jump==='cover'){ current=0; } else { current=N; } layout(); closeOverlay(); }; });
+
+  /* ---- buy ---- */
+  function buy(){ window.open(CHECKOUT_URL, '_blank', 'noopener'); }
+  document.getElementById('buyTop').onclick=buy;
+  document.getElementById('priceTop').textContent=PRICE;
+  document.getElementById('saveNote').textContent=' Add your photos, then ⬇ Download PDF to save or print your album. (Theme & captions are remembered on this device.)';
+
+  /* ---- download as PDF (client-side; no server needed) ---- */
+  function rgb(h){ h=(h||'#000').replace('#',''); return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]; }
+  function loadImg(src){ return new Promise(function(res){ var im=new Image(); im.onload=function(){res(im);}; im.onerror=function(){res(null);}; im.src=src; }); }
+  async function downloadPDF(){
+    var lib=window.jspdf;
+    if(!lib || !lib.jsPDF){ alert('Opening the print dialog — choose “Save as PDF” to download your album.'); try{window.print();}catch(e){} return; }
+    var photos=[].slice.call(document.querySelectorAll('.photo')).filter(function(p){return p.dataset.src;});
+    if(!photos.length){ alert('Add at least one photo first, then download your album.'); return; }
+    var btn=document.getElementById('download'); var old=btn.innerHTML; btn.innerHTML='Preparing…'; btn.disabled=true;
+    try{
+      var t=THEMES[currentTheme], jsPDF=lib.jsPDF;
+      var doc=new jsPDF({unit:'pt', format:'a4', orientation:'portrait'});
+      var W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), M=44;
+      function bg(hx){ var c=rgb(hx); doc.setFillColor(c[0],c[1],c[2]); doc.rect(0,0,W,H,'F'); }
+      function tcol(hx){ var c=rgb(hx); doc.setTextColor(c[0],c[1],c[2]); }
+      function place(img,x,y,bw,bh){ var iw=img.naturalWidth||4, ih=img.naturalHeight||3, r=Math.min(bw/iw,bh/ih); var w=iw*r,h=ih*r,px=x+(bw-w)/2,py=y+(bh-h)/2; doc.setFillColor(255,255,255); doc.rect(px-6,py-6,w+12,h+12,'F'); doc.setDrawColor(214,204,180); doc.rect(px-6,py-6,w+12,h+12,'S'); doc.addImage(img,'JPEG',px,py,w,h); }
+      bg(t.cover==='light'?'#f1e7d6':t.cv2);
+      tcol(t.gold); doc.setFont('times', t.font==='serif'?'bold':'italic'); doc.setFontSize(46); doc.text(t.title, W/2, 120, {align:'center'});
+      tcol(t.gold2); doc.setFont('times','normal'); doc.setFontSize(12); doc.text(t.sub.toUpperCase(), W/2, 150, {align:'center'});
+      var coverPhoto=document.querySelector('.cover-window .photo'), rest=photos.slice();
+      if(coverPhoto && coverPhoto.dataset.src){ var ci=await loadImg(coverPhoto.dataset.src); if(ci) place(ci, M+36, 196, W-2*M-72, H-300); rest=rest.filter(function(p){return p!==coverPhoto;}); }
+      var num=0;
+      for(var i=0;i<rest.length;i+=2){
+        doc.addPage(); bg('#faf6ec');
+        var slots=[rest[i],rest[i+1]].filter(Boolean), avail=H-2*M-26;
+        for(var s=0;s<slots.length;s++){
+          var ph=slots[s], img=await loadImg(ph.dataset.src);
+          var by=M+s*(avail/slots.length), bh=(avail/slots.length)-30;
+          if(img) place(img, M+10, by, W-2*M-20, bh);
+          var mount=ph.closest('.mount'), cap=mount?mount.querySelector('.caption'):null;
+          if(cap && cap.textContent.trim()){ tcol('#5c4a2e'); doc.setFont('times','italic'); doc.setFontSize(14); doc.text(cap.textContent.trim(), W/2, by+bh+19, {align:'center', maxWidth:W-2*M}); }
+        }
+        num++; tcol('#968a68'); doc.setFont('times','normal'); doc.setFontSize(11); doc.text('— '+num+' —', W/2, H-26, {align:'center'});
+      }
+      doc.addPage(); bg(t.cover==='light'?'#f1e7d6':t.cv2);
+      tcol(t.gold); doc.setFont('times','normal'); doc.setFontSize(16); doc.text('CelebrateBanner', W/2, H/2-8, {align:'center'});
+      tcol(t.gold2); doc.setFontSize(10); doc.text('MADE WITH LOVE, KEPT FOREVER', W/2, H/2+14, {align:'center'});
+      doc.save('CelebrateBanner-Album.pdf');
+    }catch(err){ alert('Could not build the PDF here — opening the print dialog instead.'); try{window.print();}catch(e){} }
+    finally{ btn.innerHTML=old; btn.disabled=false; }
+  }
+  document.getElementById('download').onclick=downloadPDF;
+
+  /* init */
+  applyTheme(store.theme in THEMES ? store.theme : 'memories');
+  layout();
+})();
+</script>
+</body>
+</html>
